@@ -1,0 +1,31 @@
+# Simulated / intermediate data — regenerate with:
+#   Rscript R/simulate_data.R && Rscript R/analysis.R && Rscript R/export_dashboard_data.R
+/data/
+/results/
+/dashboard_data/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Quarto build artifacts (report/analysis.html is committed; its build cache is not)
+/report/.quarto/
+/report/analysis_files/
+*.quarto_ipynb
+/.quarto/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Secrets / environment / credentials — never committed
+.env
+.env.*
+.Renviron
+*.pem
+*.key
+*.p12
+secrets/
+credentials.json

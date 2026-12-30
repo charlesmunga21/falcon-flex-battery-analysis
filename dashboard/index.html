@@ -1,0 +1,314 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ffd-wrap { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ffd-wrap h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs) 0; }
+.ffd-wrap h2 { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm) 0; }
+.ffd-wrap h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs) 0; }
+.ffd-summary { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-lg) 0; max-width: 60em; }
+.ffd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.ffd-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.ffd-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-bottom: var(--cds-gap-xs); }
+.ffd-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.ffd-chart { position: relative; min-height: 240px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.ffd-chart svg { width: 100%; display: block; }
+.ffd-charts-grid, .ffd-scatter-grid, .ffd-tables-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.ffd-tables-grid table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ffd-tables-grid th, .ffd-tables-grid td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.ffd-tables-grid th:first-child, .ffd-tables-grid td:first-child { text-align: left; }
+.ffd-tooltip { position: absolute; pointer-events: none; opacity: 0; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); color: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); transition: opacity 0.1s; z-index: 10; white-space: nowrap; }
+.ffd-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-lg); max-width: 60em; }
+</style>
+
+<div class="ffd-wrap">
+  <header>
+    <h1>Falcon Flex Battery Fix — Model Dashboard</h1>
+    <p class="ffd-summary">
+      Across <b data-draw="nTotal" data-source="fit_stats" data-field="n_total" data-row="0">—</b>
+      simulated 10-hour shifts, option A (current screen-on behaviour) uses
+      <b data-draw="sumA" data-source="option_summary" data-field="mean_pct_battery_per_shift" data-where="option=A">—</b>
+      of a full charge per shift, versus
+      <b data-draw="sumD" data-source="option_summary" data-field="mean_pct_battery_per_shift" data-where="option=D">—</b>
+      for option D (decoupled status + push-to-wake). Projected 1-year battery health retained rises from
+      <b data-draw="sumAHealth" data-source="option_summary" data-field="mean_battery_health_1yr" data-where="option=A">—</b>
+      to <b data-draw="sumDHealth" data-source="option_summary" data-field="mean_battery_health_1yr" data-where="option=D">—</b>
+      over the same comparison.
+    </p>
+  </header>
+
+  <section class="ffd-kpis" aria-label="Model fit summary">
+    <div class="ffd-card">
+      <div class="ffd-kpi-label">Usage model R²</div>
+      <div class="ffd-kpi-value" data-draw="kpi-usage-r2" data-source="fit_stats" data-field="usage_r2" data-row="0">—</div>
+    </div>
+    <div class="ffd-card">
+      <div class="ffd-kpi-label">Health model R²</div>
+      <div class="ffd-kpi-value" data-draw="kpi-health-r2" data-source="fit_stats" data-field="health_r2" data-row="0">—</div>
+    </div>
+    <div class="ffd-card">
+      <div class="ffd-kpi-label">Completion model McFadden R²</div>
+      <div class="ffd-kpi-value" data-draw="kpi-complete-r2" data-source="fit_stats" data-field="complete_mcfadden_r2" data-row="0">—</div>
+    </div>
+    <div class="ffd-card">
+      <div class="ffd-kpi-label">Simulated shifts (n)</div>
+      <div class="ffd-kpi-value" data-draw="kpi-n" data-source="fit_stats" data-field="n_total" data-row="0">—</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="option-comparison">Per-option comparison (mean of simulated shifts)</h2>
+    <div class="ffd-charts-grid">
+      <div>
+        <h3>Battery used per 10h shift</h3>
+        <div class="ffd-chart" id="chart-usage" data-draw="chart-usage" data-source="option_summary"></div>
+      </div>
+      <div>
+        <h3>1-year battery health retained</h3>
+        <div class="ffd-chart" id="chart-health" data-draw="chart-health" data-source="option_summary"></div>
+      </div>
+      <div>
+        <h3>P(finish shift on one charge)</h3>
+        <div class="ffd-chart" id="chart-complete" data-draw="chart-complete" data-source="option_summary"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="model-fit">Model fit: predicted vs. actual</h2>
+    <div class="ffd-scatter-grid">
+      <div>
+        <h3>Usage model (lm) — % battery used per shift</h3>
+        <div class="ffd-chart" id="scatter-usage" data-draw="scatter-usage" data-source="sample_usage"></div>
+      </div>
+      <div>
+        <h3>Health model (lm) — 1-year battery health (%)</h3>
+        <div class="ffd-chart" id="scatter-health" data-draw="scatter-health" data-source="sample_health"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="coefficients">Model coefficients</h2>
+    <div class="ffd-tables-grid">
+      <div>
+        <h3>Usage (lm): % battery / shift ~ power + hours + capacity</h3>
+        <table id="tbl-usage" data-draw="tbl-usage" data-source="coef_usage" data-row-key="term">
+          <thead><tr><th data-field="term">Term</th><th data-field="estimate">Estimate</th><th data-field="std_error">Std. Error</th><th data-field="p_value">p</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Health (lm): 1yr health ~ thermal index + hours</h3>
+        <table id="tbl-health" data-draw="tbl-health" data-source="coef_health" data-row-key="term">
+          <thead><tr><th data-field="term">Term</th><th data-field="estimate">Estimate</th><th data-field="std_error">Std. Error</th><th data-field="p_value">p</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Completion (glm, logit): finish shift ~ power + hours + capacity</h3>
+        <table id="tbl-complete" data-draw="tbl-complete" data-source="coef_complete" data-row-key="term">
+          <thead><tr><th data-field="term">Term</th><th data-field="estimate">Estimate</th><th data-field="std_error">Std. Error</th><th data-field="p_value">p</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="ffd-note">
+      All figures on this page come from a one-off R simulation (lm()/glm() fit to 900 synthetic
+      shifts, 150 per option) built to compare six proposed fixes to Falcon Flex's screen-on
+      requirement on a common, uncertainty-aware footing — not measured telemetry from the live
+      app. See each chart's Sources entry for the underlying file and how it was produced.
+    </p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const fmtPct1 = (v) => d3.format(".1f")(v) + "%";
+  const fmtR2 = d3.format(".3f");
+  const fmtProb = d3.format(".0%");
+
+  function rowWhere(rows, where) {
+    const [k, v] = where.split("=");
+    return rows.find((r) => String(r[k]) === v);
+  }
+
+  // ---------- simple text drawings ----------
+  dash.draw("nTotal", (el) => {
+    const g = dash.data("fit_stats");
+    if (g.status !== "ok" || !g.data.length) return;
+    el.textContent = g.data[0].n_total;
+  });
+  dash.draw("kpi-usage-r2", (el) => {
+    const g = dash.data("fit_stats");
+    if (g.status !== "ok" || !g.data.length) return;
+    el.textContent = fmtR2(g.data[0].usage_r2);
+  });
+  dash.draw("kpi-health-r2", (el) => {
+    const g = dash.data("fit_stats");
+    if (g.status !== "ok" || !g.data.length) return;
+    el.textContent = fmtR2(g.data[0].health_r2);
+  });
+  dash.draw("kpi-complete-r2", (el) => {
+    const g = dash.data("fit_stats");
+    if (g.status !== "ok" || !g.data.length) return;
+    el.textContent = fmtR2(g.data[0].complete_mcfadden_r2);
+  });
+  dash.draw("kpi-n", (el) => {
+    const g = dash.data("fit_stats");
+    if (g.status !== "ok" || !g.data.length) return;
+    el.textContent = g.data[0].n_total;
+  });
+  dash.draw("sumA", (el) => {
+    const g = dash.data("option_summary");
+    if (g.status !== "ok") return;
+    const r = rowWhere(g.data, "option=A");
+    if (r) el.textContent = fmtPct1(r.mean_pct_battery_per_shift);
+  });
+  dash.draw("sumD", (el) => {
+    const g = dash.data("option_summary");
+    if (g.status !== "ok") return;
+    const r = rowWhere(g.data, "option=D");
+    if (r) el.textContent = fmtPct1(r.mean_pct_battery_per_shift);
+  });
+  dash.draw("sumAHealth", (el) => {
+    const g = dash.data("option_summary");
+    if (g.status !== "ok") return;
+    const r = rowWhere(g.data, "option=A");
+    if (r) el.textContent = fmtPct1(r.mean_battery_health_1yr);
+  });
+  dash.draw("sumDHealth", (el) => {
+    const g = dash.data("option_summary");
+    if (g.status !== "ok") return;
+    const r = rowWhere(g.data, "option=D");
+    if (r) el.textContent = fmtPct1(r.mean_battery_health_1yr);
+  });
+
+  // ---------- generic bar chart, one bar per option ----------
+  function barChart(name, datasetId, field, opts) {
+    dash.draw(name, {
+      mount(el) {
+        const svg = d3.select(el).append("svg").attr("role", "img").attr("aria-label", opts.label);
+        const tooltip = d3.select(el).append("div").attr("class", "ffd-tooltip");
+        return { svg, tooltip };
+      },
+      update(el, made) {
+        const g = dash.data(datasetId);
+        const width = el.clientWidth || 300;
+        const height = 220;
+        const margin = { top: 14, right: 12, bottom: 32, left: 42 };
+        const svg = made.svg.attr("width", width).attr("height", height).attr("viewBox", `0 0 ${width} ${height}`);
+        svg.selectAll("*").remove();
+        if (g.status !== "ok" || !g.data || !g.data.length) return;
+        const rows = g.data;
+        const x = d3.scaleBand().domain(rows.map((d) => d.option)).range([margin.left, width - margin.right]).padding(0.28);
+        const maxVal = d3.max(rows, (d) => d[field]) || 1;
+        const y = d3.scaleLinear().domain([0, maxVal * 1.15]).range([height - margin.bottom, margin.top]);
+        svg.append("g").attr("transform", `translate(0,${height - margin.bottom})`)
+          .call(d3.axisBottom(x).tickSizeOuter(0))
+          .call((g2) => g2.selectAll("text").style("fill", "var(--cds-text-secondary)").style("font-size", "var(--cds-font-size-caption)"))
+          .call((g2) => g2.selectAll("path,line").style("stroke", "var(--cds-chart-axis)"));
+        svg.append("g").attr("transform", `translate(${margin.left},0)`)
+          .call(d3.axisLeft(y).ticks(4))
+          .call((g2) => g2.selectAll("text").style("fill", "var(--cds-text-secondary)").style("font-size", "var(--cds-font-size-caption)"))
+          .call((g2) => g2.selectAll("path,line").style("stroke", "var(--cds-chart-axis)"));
+        svg.selectAll("rect.bar").data(rows).join("rect")
+          .attr("class", "bar")
+          .attr("x", (d) => x(d.option)).attr("width", x.bandwidth())
+          .attr("y", (d) => y(d[field])).attr("height", (d) => y(0) - y(d[field]))
+          .style("fill", dash.colors[0])
+          .on("mousemove", (ev, d) => {
+            made.tooltip.style("opacity", 1)
+              .style("left", ev.offsetX + 10 + "px").style("top", ev.offsetY - 10 + "px")
+              .text(`${d.option_label || d.option}: ${opts.fmt(d[field])}`);
+          })
+          .on("mouseleave", () => made.tooltip.style("opacity", 0));
+      },
+    });
+  }
+
+  // ---------- generic predicted-vs-actual scatter ----------
+  function scatterChart(name, datasetId, opts) {
+    dash.draw(name, {
+      mount(el) {
+        const svg = d3.select(el).append("svg").attr("role", "img").attr("aria-label", opts.label);
+        const tooltip = d3.select(el).append("div").attr("class", "ffd-tooltip");
+        return { svg, tooltip };
+      },
+      update(el, made) {
+        const g = dash.data(datasetId);
+        const width = el.clientWidth || 300;
+        const height = 240;
+        const margin = { top: 14, right: 12, bottom: 32, left: 46 };
+        const svg = made.svg.attr("width", width).attr("height", height).attr("viewBox", `0 0 ${width} ${height}`);
+        svg.selectAll("*").remove();
+        if (g.status !== "ok" || !g.data || !g.data.length) return;
+        const rows = g.data;
+        const ext = d3.extent(rows.flatMap((d) => [d.fitted, d.actual]));
+        const pad = (ext[1] - ext[0]) * 0.08 || 1;
+        const sx = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([margin.left, width - margin.right]);
+        const sy = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([height - margin.bottom, margin.top]);
+        svg.append("g").attr("transform", `translate(0,${height - margin.bottom})`)
+          .call(d3.axisBottom(sx).ticks(5))
+          .call((g2) => g2.selectAll("text").style("fill", "var(--cds-text-secondary)").style("font-size", "var(--cds-font-size-caption)"))
+          .call((g2) => g2.selectAll("path,line").style("stroke", "var(--cds-chart-axis)"));
+        svg.append("g").attr("transform", `translate(${margin.left},0)`)
+          .call(d3.axisLeft(sy).ticks(5))
+          .call((g2) => g2.selectAll("text").style("fill", "var(--cds-text-secondary)").style("font-size", "var(--cds-font-size-caption)"))
+          .call((g2) => g2.selectAll("path,line").style("stroke", "var(--cds-chart-axis)"));
+        svg.append("line")
+          .attr("x1", sx(ext[0] - pad)).attr("y1", sy(ext[0] - pad))
+          .attr("x2", sx(ext[1] + pad)).attr("y2", sy(ext[1] + pad))
+          .style("stroke", "var(--cds-chart-reference)").style("stroke-dasharray", "4,3");
+        svg.selectAll("circle").data(rows).join("circle")
+          .attr("cx", (d) => sx(d.actual)).attr("cy", (d) => sy(d.fitted))
+          .attr("r", 2.6).style("fill", dash.colors[0]).style("opacity", 0.5)
+          .on("mousemove", (ev, d) => {
+            made.tooltip.style("opacity", 1)
+              .style("left", ev.offsetX + 10 + "px").style("top", ev.offsetY - 10 + "px")
+              .text(`${d.option}: actual ${opts.fmt(d.actual)}, fitted ${opts.fmt(d.fitted)}`);
+          })
+          .on("mouseleave", () => made.tooltip.style("opacity", 0));
+      },
+    });
+  }
+
+  // ---------- generic coefficient table ----------
+  function coefTable(name, datasetId) {
+    dash.draw(name, (el) => {
+      const g = dash.data(datasetId);
+      const tbody = el.querySelector("tbody");
+      if (!tbody) return;
+      if (g.status !== "ok" || !g.data) {
+        tbody.replaceChildren();
+        return;
+      }
+      tbody.replaceChildren(
+        ...g.data.map((r) => {
+          const tr = document.createElement("tr");
+          tr.setAttribute("data-key", r.term);
+          ["term", "estimate", "std_error", "p_value"].forEach((f) => {
+            const td = document.createElement("td");
+            if (f === "term") td.textContent = r.term;
+            else if (f === "p_value") td.textContent = r.p_value < 0.001 ? "<0.001" : r.p_value.toFixed(4);
+            else td.textContent = (+r[f]).toFixed(4);
+            tr.appendChild(td);
+          });
+          return tr;
+        })
+      );
+    });
+  }
+
+  barChart("chart-usage", "option_summary", "mean_pct_battery_per_shift", { label: "Battery used per shift by option", fmt: fmtPct1 });
+  barChart("chart-health", "option_summary", "mean_battery_health_1yr", { label: "1-year battery health by option", fmt: fmtPct1 });
+  barChart("chart-complete", "option_summary", "mean_prob_complete_shift", { label: "Probability of finishing a shift on one charge", fmt: fmtProb });
+  scatterChart("scatter-usage", "sample_usage", { label: "Usage model predicted vs actual", fmt: fmtPct1 });
+  scatterChart("scatter-health", "sample_health", { label: "Health model predicted vs actual", fmt: fmtPct1 });
+  coefTable("tbl-usage", "coef_usage");
+  coefTable("tbl-health", "coef_health");
+  coefTable("tbl-complete", "coef_complete");
+})();
+</script>

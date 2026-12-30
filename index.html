@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falcon Flex battery fix — a statistical comparison of six fixes</title>
+<meta name="description" content="A statistical comparison of six fixes for a delivery app's always-on-screen requirement, fit with lm()/glm() models against 900 simulated 10-hour shifts.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="brand">falcon-flex-battery-analysis</span>
+    <nav>
+      <a href="#options">Options</a>
+      <a href="#method">Method</a>
+      <a href="report/analysis.html">Full report</a>
+      <a href="https://claude.ai/artifact/A5RbKRmutd6HfCsZn2cXgj">Dashboard</a>
+      <a href="https://github.com/charlesmunga21/falcon-flex-battery-analysis">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1>The screen doesn't have to stay on for the app to stay online.</h1>
+    <p class="lede">Falcon Flex marks a driver offline — and routes orders around them — the moment the screen sleeps, so drivers prop it on for the whole shift. That measurably shortens a phone's working life. This compares six ways to report "online" without doing that, fit with <code>lm()</code> and <code>glm()</code> models against 900 simulated 10-hour shifts.</p>
+    <p class="caveat">The dataset is simulated from public phone-battery and OS power-management figures, not measured Falcon Flex telemetry. It's built to compare the six options on equal footing, not to report what's happening on the road today.</p>
+  </div>
+
+  <figure class="hero-chart">
+    <svg viewBox="0 0 530 238" role="img" aria-label="Battery used per 10-hour shift, by option: A current 156.2%, B Android foreground service 49.4%, C iOS background location 43.1%, D decoupled status 34.7%, E dark theme band-aid 72.1%, F engagement-check proxy 65.7%. A dashed reference line marks 100%, one full charge.">
+      <line x1="356" y1="8" x2="356" y2="224" class="ref-line"></line>
+      <text x="360" y="20" class="chart-ref-label">100% = one full charge</text>
+
+      <text x="148" y="41" text-anchor="end" class="chart-label">A — current</text>
+      <rect x="156" y="28" width="312.4" height="18" class="bar-bad"></rect>
+      <text x="476.4" y="41" class="chart-value">156.2%</text>
+
+      <text x="148" y="75" text-anchor="end" class="chart-label">B — foreground service</text>
+      <rect x="156" y="62" width="98.8" height="18" class="bar-mid"></rect>
+      <text x="262.8" y="75" class="chart-value">49.4%</text>
+
+      <text x="148" y="109" text-anchor="end" class="chart-label">C — background location</text>
+      <rect x="156" y="96" width="86.2" height="18" class="bar-mid"></rect>
+      <text x="250.2" y="109" class="chart-value">43.1%</text>
+
+      <text x="148" y="143" text-anchor="end" class="chart-label">D — decoupled status</text>
+      <rect x="156" y="130" width="69.4" height="18" class="bar-good"></rect>
+      <text x="233.4" y="143" class="chart-value">34.7%</text>
+
+      <text x="148" y="177" text-anchor="end" class="chart-label">E — dark theme</text>
+      <rect x="156" y="164" width="144.2" height="18" class="bar-mid"></rect>
+      <text x="308.2" y="177" class="chart-value">72.1%</text>
+
+      <text x="148" y="211" text-anchor="end" class="chart-label">F — engagement check</text>
+      <rect x="156" y="198" width="131.4" height="18" class="bar-mid"></rect>
+      <text x="295.4" y="211" class="chart-value">65.7%</text>
+    </svg>
+    <figcaption>Battery used per 10-hour shift, as a share of a full charge. Mean of 150 simulated shifts per option.</figcaption>
+  </figure>
+</section>
+
+<section class="stats wrap">
+  <div class="stat">
+    <span class="stat-value">4.5×</span>
+    <span class="stat-label">less battery used per shift — option D against the current design</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">100%</span>
+    <span class="stat-label">of shifts finish without a mid-shift charge, up from 6% today</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">+8.0 pts</span>
+    <span class="stat-label">more battery health left after a year of normal use</span>
+  </div>
+</section>
+
+<section id="options" class="wrap">
+  <h2>Six ways to report "online"</h2>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Option</th>
+        <th>Mechanism</th>
+        <th>Battery&nbsp;/&nbsp;shift</th>
+        <th>1-yr health</th>
+        <th>Finishes without a charge</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-bad">
+        <td>A — current</td>
+        <td>Screen on, full brightness, continuous foreground polling</td>
+        <td>156.2%</td>
+        <td>83.8%</td>
+        <td>6%</td>
+      </tr>
+      <tr>
+        <td>B — Android foreground service</td>
+        <td>Persistent notification keeps a background service alive; screen can sleep</td>
+        <td>49.4%</td>
+        <td>90.2%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>C — iOS background location</td>
+        <td>Always-location with significant-change batching; screen can sleep</td>
+        <td>43.1%</td>
+        <td>90.8%</td>
+        <td>97%</td>
+      </tr>
+      <tr class="row-good">
+        <td>D — decoupled status + push-to-wake</td>
+        <td>Explicit online toggle, server-side heartbeat, push wakes the app for new orders</td>
+        <td>34.7%</td>
+        <td>91.8%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>E — dark theme / brightness floor</td>
+        <td>Same architecture as today, with a lower minimum draw</td>
+        <td>72.1%</td>
+        <td>87.0%</td>
+        <td>85%</td>
+      </tr>
+      <tr>
+        <td>F — periodic engagement-check proxy</td>
+        <td>Screen mostly asleep; brief tap-to-confirm checks stand in for continuous polling</td>
+        <td>65.7%</td>
+        <td>89.7%</td>
+        <td>91%</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">D statistically dominates on both battery use and projected one-year health. B and C are close behind and ship without touching the app's online/offline architecture. E is a legitimate stopgap, not a fix. F trades some order-completion reliability for a mid-tier battery gain.</p>
+</section>
+
+<section id="method" class="method wrap">
+  <h2>How this was checked</h2>
+  <p>Three models, each fit against the same 900 simulated shifts (150 per option): a linear model for battery used per shift (R² ≈ 0.98), a linear model for battery health retained after a year of daily use (R² ≈ 0.80), and a logistic model for whether a shift finishes without a mid-shift recharge (McFadden R² ≈ 0.68). A second set of per-option models turns those into the direct, uncertainty-aware comparison in the table above.</p>
+  <p>The figures below are the residual diagnostics for the three models — residuals against fitted values, and a normal Q-Q plot — used to check that the linear models' assumptions hold up.</p>
+  <div class="figs">
+    <figure>
+      <img src="figures/residuals_usage.png" alt="Residual diagnostics for the battery-used-per-shift model: residuals vs. fitted values, and a normal Q-Q plot." loading="lazy">
+      <figcaption>Battery used / shift</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/residuals_health.png" alt="Residual diagnostics for the one-year battery-health model: residuals vs. fitted values, and a normal Q-Q plot." loading="lazy">
+      <figcaption>1-year battery health</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/residuals_complete.png" alt="Residual diagnostics for the shift-completion logistic model: residuals vs. fitted values, and a normal Q-Q plot." loading="lazy">
+      <figcaption>Shift completion</figcaption>
+    </figure>
+  </div>
+  <p><a href="report/analysis.html">Read the full report</a> for the model summaries, coefficient tables, and larger figures, or open the <a href="https://claude.ai/artifact/A5RbKRmutd6HfCsZn2cXgj">live dashboard</a> to work through the per-shift data directly.</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Source, data, and reproduction steps: <a href="https://github.com/charlesmunga21/falcon-flex-battery-analysis">github.com/charlesmunga21/falcon-flex-battery-analysis</a>. Released under the <a href="LICENSE">MIT license</a>.</p>
+</footer>
+
+</body>
+</html>
