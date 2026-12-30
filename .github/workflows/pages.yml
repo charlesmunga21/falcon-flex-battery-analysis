@@ -26,6 +26,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # First run on a repo with Pages never enabled: create the Pages
+          # site (source = GitHub Actions) instead of failing when it's missing.
+          enablement: true
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
